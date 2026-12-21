@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKETCH BRAWL — Modo PS, Moneda del Destino, Spotify &amp; Online Dedicado</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">v2.5 · Colyseus</span>
+      <h1>SKETCH BRAWL</h1>
+    </div>
+    <div class="top-actions">
+      <button id="btnToggleHitboxes" class="btn btn-sm" title="Tecla H en combate">Ver Hitboxes: OFF</button>
+      <button id="btnToggleTouch" class="btn btn-sm">Controles Táctiles: OFF</button>
+      <button id="btnMute" class="btn btn-sm">Sonido: ON</button>
+      <button id="btnBackToStudio" class="btn btn-sm" style="display:none;">Volver al Editor</button>
+      <button id="btnPause" class="btn btn-sm" style="display:none;">Pausa</button>
+    </div>
+  </header>
+
+  <!-- STUDIO SCREEN -->
+  <main id="studioScreen" class="screen active">
+    <div class="studio-wrap">
+      <section class="setup-bar">
+        <div class="setup-group">
+          <div class="setup-label">Modo de Partida</div>
+          <div class="seg-row">
+            <button id="modeAI" class="btn btn-active">1P vs IA</button>
+            <button id="mode2P" class="btn">2P Local</button>
+            <button id="modeOnline" class="btn">Online Server</button>
+            <button id="modeBoss" class="btn">Arena Jefe</button>
+          </div>
+        </div>
+
+        <div class="setup-group" id="ruleSetGroup">
+          <div class="setup-label">Reglas de Victoria (No se mezclan)</div>
+          <div class="seg-row">
+            <button id="ruleClassic" class="btn rule-btn btn-active" data-rule="classic">Modo Clásico (Caídas)</button>
+            <button id="ruleHp" class="btn rule-btn" data-rule="hp">❤ Modo PS + Moneda</button>
+          </div>
+        </div>
+
+        <div class="setup-group" id="stocksGroup">
+          <div class="setup-label">Vidas (Stocks · Clásico)</div>
+          <div class="seg-row">
+            <button class="btn stock-btn" data-stocks="2">2</button>
+            <button class="btn stock-btn btn-active" data-stocks="3">3</button>
+            <button class="btn stock-btn" data-stocks="5">5</button>
+          </div>
+        </div>
+
+        <div class="setup-group" id="initialHpGroup" style="display:none;">
+          <div class="setup-label">PS Iniciales (Modo PS)</div>
+          <div class="seg-row">
+            <button class="btn hp-btn btn-active" data-hp="100">100 PS</button>
+            <button class="btn hp-btn" data-hp="150">150 PS</button>
+            <button class="btn hp-btn" data-hp="200">200 PS</button>
+            <button class="btn hp-btn" data-hp="300">300 PS</button>
+          </div>
+        </div>
+
+        <div class="setup-group" id="aiDiffGroup">
+          <div class="setup-label">Dificultad de IA / Jefe</div>
+          <div class="seg-row">
+            <button class="btn ai-diff-btn" data-diff="easy">Fácil</button>
+            <button class="btn ai-diff-btn btn-active" data-diff="normal">Normal</button>
+            <button class="btn ai-diff-btn" data-diff="hard">Difícil</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <div class="setup-label">Mapa / Escenario</div>
+          <div class="seg-row">
+            <button class="btn stage-btn btn-active" data-stage="infinity">Castillo</button>
+            <button class="btn stage-btn" data-stage="coliseum">Coliseo</button>
+            <button class="btn stage-btn" data-stage="temple">Templo</button>
+            <button class="btn stage-btn" data-stage="neon">Neón</button>
+            <button class="btn stage-btn" data-stage="volcano">Volcán</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <div class="setup-label">Escenario &amp; Eventos Dinámicos</div>
+          <div class="seg-row">
+            <button id="btnDynamicEvents" class="btn btn-active-amber">⚡ Eventos Dinámicos: ON</button>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <div class="setup-label">
+            <span>Efecto Negativo por Impacto</span>
+          </div>
+          <select id="effectSelect" class="select-input">
+            <option value="none">Ninguno</option>
+            <option value="burn">🔥 Quemadura (daño creciente)</option>
+            <option value="poison">☠ Veneno (-25% daño + daño progresivo)</option>
+            <option value="frost">❄ Escarcha (daño inicial + ralentiza)</option>
+            <option value="freeze">🧊 Congelación (inmoviliza; golpe rompe hielo)</option>
+            <option value="shock">⚡ Electrocución (interrumpe acciones)</option>
+            <option value="bleed">🩸 Hemorragia (pérdida progresiva)</option>
+            <option value="stun">💫 Aturdimiento (impide actuar)</option>
+            <option value="blind">🌑 Ceguera (dificulta acertar)</option>
+            <option value="confusion">🌀 Confusión (invierte izquierda/derecha)</option>
+            <option value="curse">💀 Maldición (-20% daño y defensa)</option>
+            <option value="corrosion">🧪 Corrosión (+30% daño recibido)</option>
+            <option value="petrify">🗿 Petrificación (inmoviliza)</option>
+            <option value="wet">💧 Mojado (combo con Electricidad / Escarcha)</option>
+          </select>
+          <small id="effectDescText" class="setup-hint">Sin efecto negativo adicional.</small>
+        </div>
+
+        <div class="setup-group">
+          <div class="setup-label">
+            <span>Efecto Positivo Inicial (Buff)</span>
+          </div>
+          <select id="buffSelect" class="select-input">
+            <option value="none">Sin Buff inicial</option>
+            <option value="regen">💚 Regeneración (recupera PS)</option>
+            <option value="fortify">🛡 Fortificación (+25% defensa)</option>
+            <option value="haste">💨 Velocidad (+28% movilidad)</option>
+            <option value="fury">🔥 Furia (+25% daño)</option>
+            <option value="lifesteal">🧛 Absorción (30% daño a PS)</option>
+            <option value="resist">🧱 Resistencia (-30% daño/empuje)</option>
+            <option value="immunity">✨ Inmunidad (bloquea estados negativos)</option>
+          </select>
+          <small id="buffDescText" class="setup-hint">Sin efecto positivo inicial.</small>
+        </div>
+
+        <!-- Music & Spotify API -->
+        <div class="setup-group full">
+          <div class="setup-label">
+            <span>Música de Fondo (Spotify API o Subir MP3 — Sincronizado para Anfitrión e Invitado)</span>
+            <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#cbd5e1; text-transform:none;">
+              Volumen: <input id="bgmVolume" type="range" min="0" max="100" value="45" style="width:90px; accent-color:#38bdf8;" />
+              <button id="btnPreviewBgm" class="btn btn-sm" style="padding:3px 9px; font-size:0.72rem;">Probar Música</button>
+            </span>
+          </div>
+          <div class="seg-row">
+            <button class="btn bgm-btn btn-active" data-bgm="asgore">ASGORE</button>
+            <button class="btn bgm-btn" data-bgm="infinity">Duelo Infinito</button>
+            <button class="btn bgm-btn" data-bgm="neon">Pulso Neón</button>
+            <button class="btn bgm-btn" data-bgm="custom" id="btnCustomBgm" style="display:none;">Mi Pista</button>
+            <button class="btn bgm-btn" data-bgm="spotify" id="btnSpotifyBgm" style="display:none;">🎵 Spotify</button>
+            <button class="btn bgm-btn" data-bgm="none">Sin Música</button>
+            <button class="btn btn-spotify" id="btnToggleSpotifyPanel" type="button" style="flex:0 0 auto; min-width:auto; padding:6px 12px;">🎵 Conectar Spotify</button>
+            <button class="btn btn-primary" id="btnUploadBgm" type="button" style="flex:0 0 auto; min-width:auto; padding:6px 12px;">+ Subir Audio</button>
+            <input id="bgmFileInput" type="file" accept="audio/*" style="display:none;" />
+          </div>
+
+          <div id="spotifyPanel" class="spotify-panel">
+            <div class="spotify-row">
+              <span id="spotifyStatusBadge" class="status-pill"><span class="status-dot"></span><span id="spotifyStatusText">Sin conectar</span></span>
+              <input id="spotifyClientIdInput" class="server-url-input" type="text" placeholder="Spotify Client ID (opcional si pegás link)" style="width:260px;" />
+              <button id="btnSpotifyLogin" class="btn btn-sm btn-spotify" type="button">Iniciar Sesión Spotify</button>
+              <button id="btnSpotifySaved" class="btn btn-sm" type="button" style="display:none;">Mis Favoritas</button>
+              <button id="btnSpotifyLogout" class="btn btn-sm btn-active-red" type="button" style="display:none;">Desconectar</button>
+            </div>
+            <div class="spotify-row">
+              <input id="spotifyQueryInput" class="server-url-input" type="text" placeholder="Buscá una canción (con cuenta) o pegá un link https://open.spotify.com/track/..." style="flex:1; min-width:240px;" />
+              <button id="btnSpotifySearch" class="btn btn-sm btn-primary" type="button">Buscar / Cargar</button>
+            </div>
+            <div id="spotifyResults" class="spotify-results"></div>
+            <small id="spotifyRedirectHint" class="setup-hint"></small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Online Colyseus Lobby Panel -->
+      <section id="onlinePanel" class="online-panel">
+        <div class="online-col">
+          <span id="onlineStatusPill" class="status-pill">
+            <span class="status-dot"></span>
+            <span id="onlineStatusText">Desconectado</span>
+          </span>
+          <span id="onlineRoomCodeBadge" class="code-badge" style="display:none;">------</span>
+          <button id="btnCopyRoomCode" class="btn btn-sm" style="display:none;">Copiar Código</button>
+          <button id="btnCopyRoomLink" class="btn btn-sm btn-primary" style="display:none;">Copiar Link</button>
+        </div>
+
+        <div class="online-col" id="onlineServerUrlRow">
+          <input id="serverUrlInput" class="server-url-input" type="text" placeholder="wss://tu-server.onrender.com" title="URL del servidor Colyseus" />
+        </div>
+
+        <div class="online-col" id="onlineConnectControls">
+          <button id="btnCreateRoom" class="btn btn-primary btn-sm">Crear Sala (Host)</button>
+          <input id="joinCodeInput" class="room-input" type="text" maxlength="6" placeholder="CÓDIGO" />
+          <button id="btnJoinRoom" class="btn btn-sm">Unirse</button>
+        </div>
+
+        <div class="online-col" id="onlineConnectedActions" style="display:none;">
+          <button id="btnCoopBossToggle" class="btn btn-sm" title="Activa 2 jugadores vs Jefe Final en Coliseo">Co-op Jefe: OFF</button>
+          <button id="btnSyncDrawing" class="btn btn-sm btn-active-green">Enviar Mi Dibujo</button>
+          <button id="btnDisconnect" class="btn btn-sm btn-active-red">Salir de Sala</button>
+        </div>
+      </section>
+
+      <!-- Editor Grid -->
+      <section class="editor-grid">
+        <div class="card">
+          <div class="fighter-tabs">
+            <div class="tab-group">
+              <button id="tabP1" class="btn p1-pill active-tab">Jugador 1 (Azul)</button>
+              <button id="tabP2" class="btn p2-pill">Rival IA / J2 (Rojo)</button>
+            </div>
+            <button id="btnStartFight" class="btn btn-fight">¡A PELEAR!</button>
+          </div>
+
+          <div class="layer-switcher">
+            <button id="layerBodyBtn" class="layer-btn body-active">
+              <strong>1. Cuerpo (Hurtbox)</strong>
+              <span>Dónde recibís daño y tus pies</span>
+            </button>
+            <button id="layerWeaponBtn" class="layer-btn">
+              <strong>2. Arma (Click Izq)</strong>
+              <span>Mantener = Ataque Cargado</span>
+            </button>
+            <button id="layerProjBtn" class="layer-btn">
+              <strong>3. Proyectil (Click Der)</strong>
+              <span>Se dispara hacia adelante</span>
+            </button>
+          </div>
+
+          <div class="canvas-stage">
+            <div class="draw-box-wrap" id="drawBoxWrap">
+              <canvas id="drawCanvas" width="160" height="160"></canvas>
+              <div class="draw-hint-badge" id="drawHintBadge">
+                Dibujá el CUERPO mirando hacia la DERECHA →
+              </div>
+            </div>
+
+            <div class="tools-col">
+              <div>
+                <div class="tool-section-title">Herramienta</div>
+                <div class="seg-row">
+                  <button id="toolBrush" class="btn btn-sm btn-active">Pincel</button>
+                  <button id="toolEraser" class="btn btn-sm">Goma</button>
+                  <button id="toolUndo" class="btn btn-sm">Deshacer</button>
+                  <button id="toolClear" class="btn btn-sm">Limpiar</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="tool-section-title">Grosor del Trazo: <span id="brushSizeVal">8</span>px</div>
+                <div class="brush-row">
+                  <input id="brushSize" type="range" min="3" max="22" value="8" />
+                </div>
+              </div>
+
+              <div>
+                <div class="tool-section-title">Color de Tinta</div>
+                <div class="color-grid" id="colorPalette"></div>
+              </div>
+
+              <div>
+                <div class="tool-section-title">Personajes por Defecto (Cuerpo + Arma + Proyectil)</div>
+                <div class="preset-grid">
+                  <button class="btn btn-sm preset-btn" data-preset="knight">Caballero</button>
+                  <button class="btn btn-sm preset-btn" data-preset="titan">Titán Martillo</button>
+                  <button class="btn btn-sm preset-btn" data-preset="ninja">Ninja Veloz</button>
+                  <button class="btn btn-sm preset-btn" data-preset="brawler">Puño Arcade</button>
+                  <button class="btn btn-sm preset-btn douma-btn" data-preset="douma">❄ Douma (Stickman · Demon Slayer)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card preview-card">
+          <div class="tool-section-title">Análisis Real de Hitboxes (3 Capas)</div>
+
+          <div class="mini-preview-row">
+            <div class="mini-box">
+              <small style="color:#4ade80;">Hurtbox</small>
+              <canvas id="hurtboxPreview" width="80" height="80"></canvas>
+            </div>
+            <div class="mini-box">
+              <small style="color:#f87171;">Arma</small>
+              <canvas id="hitboxPreview" width="80" height="80"></canvas>
+            </div>
+            <div class="mini-box">
+              <small style="color:#fbbf24;">Proyectil</small>
+              <canvas id="projPreview" width="80" height="80"></canvas>
+            </div>
+          </div>
+
+          <div class="stat-list">
+            <div class="stat-item">
+              <div class="stat-head"><span>Peso / Resistencia</span><span id="statWeightTxt">Medio</span></div>
+              <div class="stat-bar-bg"><div id="statWeightBar" class="stat-bar-fill" style="width:50%; background:#38bdf8;"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-head"><span>Alcance del Arma</span><span id="statReachTxt">50 px</span></div>
+              <div class="stat-bar-bg"><div id="statReachBar" class="stat-bar-fill" style="width:50%; background:#f87171;"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-head"><span>Velocidad de Golpe</span><span id="statSpeedTxt">Equilibrado</span></div>
+              <div class="stat-bar-bg"><div id="statSpeedBar" class="stat-bar-fill" style="width:60%; background:#facc15;"></div></div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-head"><span>Daño Arma / Proyectil</span><span id="statPowerTxt">11%</span></div>
+              <div class="stat-bar-bg"><div id="statPowerBar" class="stat-bar-fill" style="width:55%; background:#c084fc;"></div></div>
+            </div>
+          </div>
+
+          <div id="validationBox" class="validation-box">
+            Personaje listo con cuerpo, arma y proyectil.
+          </div>
+
+          <div class="controls-summary">
+            <div><strong>J1 (y Online):</strong> <kbd>A</kbd><kbd>W</kbd><kbd>D</kbd><kbd>S</kbd> mover · <kbd>Click Izq</kbd> golpe (mantener = cargado) · <kbd>Click Der</kbd> proyectil · <kbd>Tab</kbd> bloquear/Parry · <kbd>Shift</kbd> esquivar · <kbd>Q</kbd> Furia / Ejecución</div>
+            <div style="margin-top:4px;"><strong>J2 (Local):</strong> <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> · <kbd>J</kbd> golpe/carga · <kbd>L</kbd> proyectil · <kbd>K</kbd> bloquear · <kbd>M</kbd> esquivar · <kbd>U</kbd> Furia</div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <!-- BATTLE SCREEN -->
+  <section id="battleScreen" class="screen">
+    <div class="arena-container" id="arenaContainer">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="hud-overlay">
+        <div class="fighter-hud p1">
+          <canvas id="hudAvatar1" class="hud-avatar" width="48" height="48"></canvas>
+          <div class="hud-info">
+            <div class="hud-head-row">
+              <span class="hud-name" id="hudName1">JUGADOR 1</span>
+              <span class="coin-pill" id="hudCoin1" style="display:none;">🪙 Lista</span>
+            </div>
+            <div class="hud-dmg" id="hudDmg1">0%</div>
+            <div class="hp-bar-wrap" id="hudHpWrap1" style="display:none;"><div id="hudHp1" class="hp-bar-fill"></div></div>
+            <div class="hud-stocks" id="hudStocks1"></div>
+            <div class="shield-bar-wrap"><div id="hudShield1" class="shield-bar-fill"></div></div>
+            <div class="rage-bar-wrap" title="Furia (Q cuando llega al 100%)"><div id="hudRage1" class="rage-bar-fill"></div></div>
+            <div id="hudStatus1" class="hud-badges-row"></div>
+          </div>
+        </div>
+
+        <div class="hud-center" id="hudCenterBox">
+          <div id="hudModeLabel">1P vs IA</div>
+          <div id="hudTimer" style="font-size:1.05rem; color:#facc15;">00:00</div>
+          <div id="hudEventLabel" class="event-pill" style="display:none;"></div>
+        </div>
+
+        <div class="fighter-hud p2">
+          <canvas id="hudAvatar2" class="hud-avatar" width="48" height="48"></canvas>
+          <div class="hud-info">
+            <div class="hud-head-row">
+              <span class="coin-pill" id="hudCoin2" style="display:none;">🪙 Lista</span>
+              <span class="hud-name" id="hudName2">IA RIVAL</span>
+            </div>
+            <div class="hud-dmg" id="hudDmg2">0%</div>
+            <div class="hp-bar-wrap" id="hudHpWrap2" style="display:none;"><div id="hudHp2" class="hp-bar-fill"></div></div>
+            <div class="hud-stocks" id="hudStocks2"></div>
+            <div class="shield-bar-wrap"><div id="hudShield2" class="shield-bar-fill"></div></div>
+            <div class="rage-bar-wrap" title="Furia (U / Q cuando llega al 100%)"><div id="hudRage2" class="rage-bar-fill"></div></div>
+            <div id="hudStatus2" class="hud-badges-row"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boss-hud" id="bossHud">
+        <div class="boss-hud-top">
+          <span class="boss-title" id="bossTitle">👑 SEÑOR ABISAL</span>
+          <span class="boss-hp-num" id="bossHpNum">900 / 900 HP</span>
+        </div>
+        <div class="boss-bar-bg"><div class="boss-bar-fill" id="bossBarFill"></div></div>
+        <div class="boss-ai-tag" id="bossAiTag">IA Adaptativa: Estudiando tus movimientos...</div>
+      </div>
+
+      <div class="battle-controls-strip" id="battleControlsStrip">
+        A/W/D/S mover · Click Izq golpe/carga · Click Der proyectil · Tab bloquear (Parry) · Shift esquivar · Q Furia/Ejecución
+      </div>
+
+      <div class="touch-controls" id="touchControls">
+        <div class="touch-pad">
+          <button class="tbtn" data-touch="left">◀</button>
+          <button class="tbtn" data-touch="down">▼</button>
+          <button class="tbtn" data-touch="up">▲</button>
+          <button class="tbtn" data-touch="right">▶</button>
+        </div>
+        <div class="touch-pad">
+          <button class="tbtn" data-touch="dodge">ESQ</button>
+          <button class="tbtn blk" data-touch="block">TAB</button>
+          <button class="tbtn prj" data-touch="proj">PROY</button>
+          <button class="tbtn" data-touch="special" style="background:rgba(250,204,21,0.55); border-color:#fde047;">Q</button>
+          <button class="tbtn atk" data-touch="attack">GOLP</button>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="battleModal">
+        <div class="modal-card">
+          <h2 id="modalTitle">¡VICTORIA!</h2>
+          <p id="modalSubtitle" style="color:#cbd5e1; font-size:0.9rem;">Resultado de la batalla.</p>
+          <div class="modal-stats" id="modalStats">
+            <div><strong style="color:#38bdf8;">J1 KOs:</strong> <span id="statKOs1">0</span></div>
+            <div><strong style="color:#fb7185;">J2 KOs:</strong> <span id="statKOs2">0</span></div>
+            <div><strong style="color:#38bdf8;">Daño J1:</strong> <span id="statDealt1">0</span></div>
+            <div><strong style="color:#fb7185;">Daño J2:</strong> <span id="statDealt2">0</span></div>
+          </div>
+          <div class="modal-actions" id="modalActions">
+            <button id="btnModalResume" class="btn btn-primary" style="display:none;">Continuar</button>
+            <button id="btnModalRematch" class="btn btn-fight">Revancha</button>
+            <button id="btnModalEditor" class="btn">Editar Dibujos</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Synced Spotify Floating Dock (shared by Host & Guest) -->
+  <div id="spotifyDock" class="spotify-dock" style="display:none;">
+    <div class="spotify-dock-head">
+      <span id="spotifyDockTitle">🎵 Spotify Sincronizado</span>
+      <button id="btnSpotifyDockToggle" class="btn btn-sm" style="padding:2px 7px; font-size:0.7rem;">Ocultar</button>
+    </div>
+    <div id="spotifyEmbedWrap"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

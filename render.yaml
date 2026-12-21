@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: sketch-brawl-server
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm install && npm run build:shared && npm run build:server
+    startCommand: npm --workspace=server run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: PORT
+        value: 2567
+      - key: CORS_ORIGIN
+        value: "*"
+      # Opcional: completá estas variables en el Dashboard de Render si querés
+      # persistir la música subida por los hosts en Supabase Storage:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: sketch-brawl-audio
