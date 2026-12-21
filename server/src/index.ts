@@ -64,8 +64,9 @@ const httpServer = http.createServer(app);
 const gameServer = new Server({
   transport: new WebSocketTransport({
     server: httpServer,
-    pingInterval: 5000,
-    pingMaxRetries: 3
+    maxPayload: 2 * 1024 * 1024,
+    pingInterval: 0,
+    pingMaxRetries: 0
   })
 });
 

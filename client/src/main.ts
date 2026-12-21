@@ -1,7 +1,10 @@
 import './styles.css';
 import {
+  AIR_ACCEL,
   ARENA_W,
   BUFF_INFO,
+  GRAVITY,
+  GROUND_ACCEL,
   BrawlSimulation,
   DRAW_SIZE,
   EFFECT_INFO,
@@ -760,7 +763,23 @@ const net = new ColyseusNetClient({
         ...snap,
         fighters: snap.fighters.map((f, i) => {
           const old = prevF[i];
-          if (!old || Math.hypot(old.x - f.x, old.y - f.y) > 150) return { ...f };
+          if (!old || f.dead || f.hitstun > 0 || snap.countdown > 0 || snap.coinEvent?.active || Math.hypot(old.x - f.x, old.y - f.y) > 135) {
+            return { ...f };
+          }
+          if (i === net.slot) {
+            return {
+              ...f,
+              x: old.x,
+              y: old.y,
+              vx: old.vx,
+              vy: old.vy,
+              facing: old.facing,
+              grounded: old.grounded,
+              jumpsLeft: old.jumpsLeft,
+              jumpHeld: old.jumpHeld,
+              walkCycle: old.walkCycle
+            };
+          }
           return { ...f, x: old.x, y: old.y };
         }),
         boss: snap.boss
@@ -833,12 +852,89 @@ function gameLoop(now: number): void {
       net.sendInput(localInput, now);
 
       if (targetSnapshot) {
-        const lerp = Math.min(1, dt * 24);
+        const mySlot = net.slot;
+        const stage = STAGES[currentSnapshot.stage];
+        const canPredict =
+          currentSnapshot.countdown <= 0 &&
+          !currentSnapshot.coinEvent?.active &&
+          !currentSnapshot.over;
+
         for (let i = 0; i < 2; i++) {
-          currentSnapshot.fighters[i].x += (targetSnapshot.fighters[i].x - currentSnapshot.fighters[i].x) * lerp;
-          currentSnapshot.fighters[i].y += (targetSnapshot.fighters[i].y - currentSnapshot.fighters[i].y) * lerp;
+          const cf = currentSnapshot.fighters[i];
+          const tf = targetSnapshot.fighters[i];
+          if (i === mySlot && canPredict && !cf.dead && cf.hitstun <= 0 && cf.parryStunTimer <= 0 && cf.shieldBrokenTimer <= 0 && cf.shockStunTimer <= 0 && cf.statusType !== 'freeze' && cf.statusType !== 'petrify' && cf.statusType !== 'stun') {
+            // Client-side prediction for instant 0ms local feel
+            const c = blueprints[i].compiled;
+            let moveDir = (localInput.right ? 1 : 0) - (localInput.left ? 1 : 0);
+            if (cf.statusTimer > 0 && cf.statusType === 'confusion') moveDir = -moveDir;
+            const hasteMult = cf.buffTimer > 0 && cf.buffType === 'haste' ? 1.35 : 1;
+            const frostMult = cf.statusTimer > 0 && cf.statusType === 'frost' ? 0.5 : 1;
+            const spd = c.moveSpeed * hasteMult * frostMult;
+            const accel = (cf.grounded ? GROUND_ACCEL : AIR_ACCEL) * hasteMult * frostMult;
+            if (!cf.blocking) {
+              if (moveDir !== 0) {
+                cf.facing = moveDir > 0 ? 1 : -1;
+                const targetVx = moveDir * spd;
+                const diff = targetVx - cf.vx;
+                const step = accel * dt;
+                cf.vx += Math.abs(diff) <= step ? diff : Math.sign(diff) * step;
+                if (cf.grounded) cf.walkCycle += dt * 14;
+              } else {
+                const fric = (cf.grounded ? 2200 : 420) * dt;
+                cf.vx = Math.abs(cf.vx) <= fric ? 0 : cf.vx - Math.sign(cf.vx) * fric;
+              }
+              if (localInput.jump && !cf.jumpHeld && cf.jumpsLeft > 0) {
+                cf.vy = -c.jumpPower * (cf.jumpsLeft === 2 ? 1 : 0.92);
+                cf.grounded = false;
+                cf.jumpsLeft--;
+                cf.jumpHeld = true;
+              }
+            }
+            if (!localInput.jump) cf.jumpHeld = false;
+
+            const prevY = cf.y;
+            cf.vy += GRAVITY * (currentSnapshot.gravityScale || 1) * dt;
+            cf.x += cf.vx * dt;
+            cf.y += cf.vy * dt;
+            cf.grounded = false;
+            if (stage.enclosed) {
+              cf.x = Math.max(46, Math.min(ARENA_W - 46, cf.x));
+            }
+            for (const p of stage.platforms) {
+              const px = p.solid ? p.x : p.x + currentSnapshot.platformShiftX;
+              if (!p.solid && localInput.down) continue;
+              const prevFoot = prevY + c.feetOffsetY;
+              const curFoot = cf.y + c.feetOffsetY;
+              if (cf.vy >= 0 && cf.x + c.halfWidth > px && cf.x - c.halfWidth < px + p.w && prevFoot <= p.y + 10 && curFoot >= p.y) {
+                cf.y = p.y - c.feetOffsetY;
+                cf.vy = 0;
+                cf.grounded = true;
+                cf.jumpsLeft = 2;
+              }
+            }
+
+            // Gentle authoritative reconciliation toward server state
+            const errDist = Math.hypot(tf.x - cf.x, tf.y - cf.y);
+            if (errDist > 120) {
+              cf.x = tf.x;
+              cf.y = tf.y;
+              cf.vx = tf.vx;
+              cf.vy = tf.vy;
+            } else if (errDist > 3) {
+              const recon = Math.min(1, dt * 10);
+              cf.x += (tf.x - cf.x) * recon;
+              cf.y += (tf.y - cf.y) * recon;
+            }
+          } else {
+            // Crisp velocity-assisted interpolation for opponent (or local during hitstun)
+            const lead = i === mySlot ? 0 : 0.025;
+            const lerp = Math.min(1, dt * 30);
+            cf.x += (tf.x + tf.vx * lead - cf.x) * lerp;
+            cf.y += (tf.y + tf.vy * lead - cf.y) * lerp;
+          }
         }
         if (currentSnapshot.boss && targetSnapshot.boss) {
+          const lerp = Math.min(1, dt * 28);
           currentSnapshot.boss.x += (targetSnapshot.boss.x - currentSnapshot.boss.x) * lerp;
           currentSnapshot.boss.y += (targetSnapshot.boss.y - currentSnapshot.boss.y) * lerp;
         }

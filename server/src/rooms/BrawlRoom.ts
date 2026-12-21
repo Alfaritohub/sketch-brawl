@@ -225,16 +225,17 @@ export class BrawlRoom extends Room {
     if (p0) { p0.queuedAttack = false; p0.queuedProj = false; p0.queuedDodge = false; p0.queuedSpecial = false; }
     if (p1) { p1.queuedAttack = false; p1.queuedProj = false; p1.queuedDodge = false; p1.queuedSpecial = false; }
 
-    this.sim.step(dt, [inp0, inp1]);
-    const fx = this.sim.drainFx();
-    if (fx.length > 0) {
-      this.broadcast('fx', fx);
-    }
-
-    this.snapshotAccum += dt;
-    if (this.snapshotAccum >= 1 / 30 || this.sim.over) {
+    try {
+      this.sim.step(dt, [inp0, inp1]);
+      const fx = this.sim.drainFx();
+      if (fx.length > 0) {
+        this.broadcast('fx', fx);
+      }
+      // 60 Hz authoritative snapshots for low-latency online feel
       this.snapshotAccum = 0;
       this.broadcast('state', this.sim.getSnapshot());
+    } catch (err) {
+      console.error('[BrawlRoom tick error]', err);
     }
   }
 }

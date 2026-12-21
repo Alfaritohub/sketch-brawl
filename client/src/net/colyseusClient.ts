@@ -200,7 +200,7 @@ export class ColyseusNetClient {
   public sendInput(inp: InputState, now: number): void {
     if (!this.room) return;
     const sig = `${inp.left}${inp.right}${inp.jump}${inp.down}${inp.block}${inp.attackHeld}`;
-    if (inp.attack || inp.proj || inp.dodge || inp.special || sig !== this.lastInputSig || now - this.lastInputSend >= 33) {
+    if (inp.attack || inp.proj || inp.dodge || inp.special || sig !== this.lastInputSig || now - this.lastInputSend >= 16) {
       this.room.send('input', inp);
       this.lastInputSig = sig;
       this.lastInputSend = now;
