@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKETCH BRAWL — Modo PS, Moneda del Destino, Spotify &amp; Online Dedicado</title>
+  <title>SKETCH BRAWL v2.6 — Estudio, Modo PS, Spotify &amp; Online 60Hz</title>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">v2.5 · Colyseus</span>
+      <span class="brand-badge">v2.6 · 60Hz</span>
       <h1>SKETCH BRAWL</h1>
     </div>
     <div class="top-actions">
-      <button id="btnToggleHitboxes" class="btn btn-sm" title="Tecla H en combate">Ver Hitboxes: OFF</button>
-      <button id="btnToggleTouch" class="btn btn-sm">Controles Táctiles: OFF</button>
+      <button id="btnToggleHitboxes" class="btn btn-sm" title="Tecla H en combate">Hitboxes: OFF</button>
+      <button id="btnToggleTouch" class="btn btn-sm">Táctil: OFF</button>
       <button id="btnMute" class="btn btn-sm">Sonido: ON</button>
       <button id="btnBackToStudio" class="btn btn-sm" style="display:none;">Volver al Editor</button>
       <button id="btnPause" class="btn btn-sm" style="display:none;">Pausa</button>
@@ -23,146 +23,158 @@
   <!-- STUDIO SCREEN -->
   <main id="studioScreen" class="screen active">
     <div class="studio-wrap">
-      <section class="setup-bar">
-        <div class="setup-group">
-          <div class="setup-label">Modo de Partida</div>
-          <div class="seg-row">
-            <button id="modeAI" class="btn btn-active">1P vs IA</button>
-            <button id="mode2P" class="btn">2P Local</button>
-            <button id="modeOnline" class="btn">Online Server</button>
-            <button id="modeBoss" class="btn">Arena Jefe</button>
-          </div>
+      <!-- Clean Tabbed Setup Shell (Zero Visual Overload) -->
+      <section class="setup-shell">
+        <div class="setup-tabs">
+          <button class="setup-tab active" data-setuptab="match">⚔️ Partida y Mapa</button>
+          <button class="setup-tab" data-setuptab="combat">✨ Efectos y Eventos</button>
+          <button class="setup-tab" data-setuptab="music">🎵 Música y Spotify</button>
         </div>
 
-        <div class="setup-group" id="ruleSetGroup">
-          <div class="setup-label">Reglas de Victoria (No se mezclan)</div>
-          <div class="seg-row">
-            <button id="ruleClassic" class="btn rule-btn btn-active" data-rule="classic">Modo Clásico (Caídas)</button>
-            <button id="ruleHp" class="btn rule-btn" data-rule="hp">❤ Modo PS + Moneda</button>
-          </div>
-        </div>
-
-        <div class="setup-group" id="stocksGroup">
-          <div class="setup-label">Vidas (Stocks · Clásico)</div>
-          <div class="seg-row">
-            <button class="btn stock-btn" data-stocks="2">2</button>
-            <button class="btn stock-btn btn-active" data-stocks="3">3</button>
-            <button class="btn stock-btn" data-stocks="5">5</button>
-          </div>
-        </div>
-
-        <div class="setup-group" id="initialHpGroup" style="display:none;">
-          <div class="setup-label">PS Iniciales (Modo PS)</div>
-          <div class="seg-row">
-            <button class="btn hp-btn btn-active" data-hp="100">100 PS</button>
-            <button class="btn hp-btn" data-hp="150">150 PS</button>
-            <button class="btn hp-btn" data-hp="200">200 PS</button>
-            <button class="btn hp-btn" data-hp="300">300 PS</button>
-          </div>
-        </div>
-
-        <div class="setup-group" id="aiDiffGroup">
-          <div class="setup-label">Dificultad de IA / Jefe</div>
-          <div class="seg-row">
-            <button class="btn ai-diff-btn" data-diff="easy">Fácil</button>
-            <button class="btn ai-diff-btn btn-active" data-diff="normal">Normal</button>
-            <button class="btn ai-diff-btn" data-diff="hard">Difícil</button>
-          </div>
-        </div>
-
-        <div class="setup-group">
-          <div class="setup-label">Mapa / Escenario</div>
-          <div class="seg-row">
-            <button class="btn stage-btn btn-active" data-stage="infinity">Castillo</button>
-            <button class="btn stage-btn" data-stage="coliseum">Coliseo</button>
-            <button class="btn stage-btn" data-stage="temple">Templo</button>
-            <button class="btn stage-btn" data-stage="neon">Neón</button>
-            <button class="btn stage-btn" data-stage="volcano">Volcán</button>
-          </div>
-        </div>
-
-        <div class="setup-group">
-          <div class="setup-label">Escenario &amp; Eventos Dinámicos</div>
-          <div class="seg-row">
-            <button id="btnDynamicEvents" class="btn btn-active-amber">⚡ Eventos Dinámicos: ON</button>
-          </div>
-        </div>
-
-        <div class="setup-group">
-          <div class="setup-label">
-            <span>Efecto Negativo por Impacto</span>
-          </div>
-          <select id="effectSelect" class="select-input">
-            <option value="none">Ninguno</option>
-            <option value="burn">🔥 Quemadura (daño creciente)</option>
-            <option value="poison">☠ Veneno (-25% daño + daño progresivo)</option>
-            <option value="frost">❄ Escarcha (daño inicial + ralentiza)</option>
-            <option value="freeze">🧊 Congelación (inmoviliza; golpe rompe hielo)</option>
-            <option value="shock">⚡ Electrocución (interrumpe acciones)</option>
-            <option value="bleed">🩸 Hemorragia (pérdida progresiva)</option>
-            <option value="stun">💫 Aturdimiento (impide actuar)</option>
-            <option value="blind">🌑 Ceguera (dificulta acertar)</option>
-            <option value="confusion">🌀 Confusión (invierte izquierda/derecha)</option>
-            <option value="curse">💀 Maldición (-20% daño y defensa)</option>
-            <option value="corrosion">🧪 Corrosión (+30% daño recibido)</option>
-            <option value="petrify">🗿 Petrificación (inmoviliza)</option>
-            <option value="wet">💧 Mojado (combo con Electricidad / Escarcha)</option>
-          </select>
-          <small id="effectDescText" class="setup-hint">Sin efecto negativo adicional.</small>
-        </div>
-
-        <div class="setup-group">
-          <div class="setup-label">
-            <span>Efecto Positivo Inicial (Buff)</span>
-          </div>
-          <select id="buffSelect" class="select-input">
-            <option value="none">Sin Buff inicial</option>
-            <option value="regen">💚 Regeneración (recupera PS)</option>
-            <option value="fortify">🛡 Fortificación (+25% defensa)</option>
-            <option value="haste">💨 Velocidad (+28% movilidad)</option>
-            <option value="fury">🔥 Furia (+25% daño)</option>
-            <option value="lifesteal">🧛 Absorción (30% daño a PS)</option>
-            <option value="resist">🧱 Resistencia (-30% daño/empuje)</option>
-            <option value="immunity">✨ Inmunidad (bloquea estados negativos)</option>
-          </select>
-          <small id="buffDescText" class="setup-hint">Sin efecto positivo inicial.</small>
-        </div>
-
-        <!-- Music & Spotify API -->
-        <div class="setup-group full">
-          <div class="setup-label">
-            <span>Música de Fondo (Spotify API o Subir MP3 — Sincronizado para Anfitrión e Invitado)</span>
-            <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#cbd5e1; text-transform:none;">
-              Volumen: <input id="bgmVolume" type="range" min="0" max="100" value="45" style="width:90px; accent-color:#38bdf8;" />
-              <button id="btnPreviewBgm" class="btn btn-sm" style="padding:3px 9px; font-size:0.72rem;">Probar Música</button>
-            </span>
-          </div>
-          <div class="seg-row">
-            <button class="btn bgm-btn btn-active" data-bgm="asgore">ASGORE</button>
-            <button class="btn bgm-btn" data-bgm="infinity">Duelo Infinito</button>
-            <button class="btn bgm-btn" data-bgm="neon">Pulso Neón</button>
-            <button class="btn bgm-btn" data-bgm="custom" id="btnCustomBgm" style="display:none;">Mi Pista</button>
-            <button class="btn bgm-btn" data-bgm="spotify" id="btnSpotifyBgm" style="display:none;">🎵 Spotify</button>
-            <button class="btn bgm-btn" data-bgm="none">Sin Música</button>
-            <button class="btn btn-spotify" id="btnToggleSpotifyPanel" type="button" style="flex:0 0 auto; min-width:auto; padding:6px 12px;">🎵 Conectar Spotify</button>
-            <button class="btn btn-primary" id="btnUploadBgm" type="button" style="flex:0 0 auto; min-width:auto; padding:6px 12px;">+ Subir Audio</button>
-            <input id="bgmFileInput" type="file" accept="audio/*" style="display:none;" />
-          </div>
-
-          <div id="spotifyPanel" class="spotify-panel">
-            <div class="spotify-row">
-              <span id="spotifyStatusBadge" class="status-pill"><span class="status-dot"></span><span id="spotifyStatusText">Sin conectar</span></span>
-              <input id="spotifyClientIdInput" class="server-url-input" type="text" placeholder="Spotify Client ID (opcional si pegás link)" style="width:260px;" />
-              <button id="btnSpotifyLogin" class="btn btn-sm btn-spotify" type="button">Iniciar Sesión Spotify</button>
-              <button id="btnSpotifySaved" class="btn btn-sm" type="button" style="display:none;">Mis Favoritas</button>
-              <button id="btnSpotifyLogout" class="btn btn-sm btn-active-red" type="button" style="display:none;">Desconectar</button>
+        <!-- Tab 1: Match & Stage -->
+        <div class="setup-pane active" id="pane-match">
+          <div class="setup-group">
+            <div class="setup-label">Modo</div>
+            <div class="seg-row">
+              <button id="modeAI" class="btn btn-active">1P vs IA</button>
+              <button id="mode2P" class="btn">2P Local</button>
+              <button id="modeOnline" class="btn">Online</button>
+              <button id="modeBoss" class="btn">Arena Jefe</button>
             </div>
-            <div class="spotify-row">
-              <input id="spotifyQueryInput" class="server-url-input" type="text" placeholder="Buscá una canción (con cuenta) o pegá un link https://open.spotify.com/track/..." style="flex:1; min-width:240px;" />
-              <button id="btnSpotifySearch" class="btn btn-sm btn-primary" type="button">Buscar / Cargar</button>
+          </div>
+
+          <div class="setup-group" id="ruleSetGroup">
+            <div class="setup-label">Reglas de Victoria</div>
+            <div class="seg-row">
+              <button id="ruleClassic" class="btn rule-btn btn-active" data-rule="classic">Clásico (Caídas)</button>
+              <button id="ruleHp" class="btn rule-btn" data-rule="hp">❤ Modo PS + Moneda</button>
             </div>
-            <div id="spotifyResults" class="spotify-results"></div>
-            <small id="spotifyRedirectHint" class="setup-hint"></small>
+          </div>
+
+          <div class="setup-group" id="stocksGroup">
+            <div class="setup-label">Vidas</div>
+            <div class="seg-row">
+              <button class="btn stock-btn" data-stocks="2">2</button>
+              <button class="btn stock-btn btn-active" data-stocks="3">3</button>
+              <button class="btn stock-btn" data-stocks="5">5</button>
+            </div>
+          </div>
+
+          <div class="setup-group" id="initialHpGroup" style="display:none;">
+            <div class="setup-label">PS Iniciales</div>
+            <div class="seg-row">
+              <button class="btn hp-btn btn-active" data-hp="100">100</button>
+              <button class="btn hp-btn" data-hp="150">150</button>
+              <button class="btn hp-btn" data-hp="200">200</button>
+              <button class="btn hp-btn" data-hp="300">300</button>
+            </div>
+          </div>
+
+          <div class="setup-group" id="aiDiffGroup">
+            <div class="setup-label">Dificultad IA</div>
+            <div class="seg-row">
+              <button class="btn ai-diff-btn" data-diff="easy">Fácil</button>
+              <button class="btn ai-diff-btn btn-active" data-diff="normal">Normal</button>
+              <button class="btn ai-diff-btn" data-diff="hard">Difícil</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <div class="setup-label">Escenario</div>
+            <div class="seg-row">
+              <button class="btn stage-btn btn-active" data-stage="infinity">Castillo</button>
+              <button class="btn stage-btn" data-stage="coliseum">Coliseo</button>
+              <button class="btn stage-btn" data-stage="temple">Templo</button>
+              <button class="btn stage-btn" data-stage="neon">Neón</button>
+              <button class="btn stage-btn" data-stage="volcano">Volcán</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Combat Effects & Dynamic Events -->
+        <div class="setup-pane" id="pane-combat">
+          <div class="setup-group">
+            <div class="setup-label">Efecto Negativo por Impacto</div>
+            <select id="effectSelect" class="select-input">
+              <option value="none">Ninguno</option>
+              <option value="burn">🔥 Quemadura (daño creciente)</option>
+              <option value="poison">☠ Veneno (-25% daño + daño progresivo)</option>
+              <option value="frost">❄ Escarcha (daño inicial + ralentiza)</option>
+              <option value="freeze">🧊 Congelación (inmoviliza; golpe rompe hielo)</option>
+              <option value="shock">⚡ Electrocución (interrumpe acciones)</option>
+              <option value="bleed">🩸 Hemorragia (pérdida progresiva)</option>
+              <option value="stun">💫 Aturdimiento (impide actuar)</option>
+              <option value="blind">🌑 Ceguera (dificulta acertar)</option>
+              <option value="confusion">🌀 Confusión (invierte izquierda/derecha)</option>
+              <option value="curse">💀 Maldición (-20% daño y defensa)</option>
+              <option value="corrosion">🧪 Corrosión (+30% daño recibido)</option>
+              <option value="petrify">🗿 Petrificación (inmoviliza)</option>
+              <option value="wet">💧 Mojado (combo con Electricidad / Escarcha)</option>
+            </select>
+            <small id="effectDescText" class="setup-hint">Sin efecto negativo adicional.</small>
+          </div>
+
+          <div class="setup-group">
+            <div class="setup-label">Efecto Positivo Inicial (Buff)</div>
+            <select id="buffSelect" class="select-input">
+              <option value="none">Sin Buff inicial</option>
+              <option value="regen">💚 Regeneración (recupera PS)</option>
+              <option value="fortify">🛡 Fortificación (+25% defensa)</option>
+              <option value="haste">💨 Velocidad (+28% movilidad)</option>
+              <option value="fury">🔥 Furia (+25% daño)</option>
+              <option value="lifesteal">🧛 Absorción (30% daño a PS)</option>
+              <option value="resist">🧱 Resistencia (-30% daño/empuje)</option>
+              <option value="immunity">✨ Inmunidad (bloquea estados negativos)</option>
+            </select>
+            <small id="buffDescText" class="setup-hint">Sin efecto positivo inicial.</small>
+          </div>
+
+          <div class="setup-group">
+            <div class="setup-label">Escenario y Eventos Aleatorios</div>
+            <div class="seg-row">
+              <button id="btnDynamicEvents" class="btn btn-active-amber">⚡ Eventos Dinámicos: ON</button>
+            </div>
+            <small class="setup-hint">Barriles, plataformas móviles, tormentas, zonas elementales y bendiciones.</small>
+          </div>
+        </div>
+
+        <!-- Tab 3: Music & Spotify -->
+        <div class="setup-pane" id="pane-music">
+          <div class="setup-group full">
+            <div class="setup-label">
+              <span>Pista de Fondo (Sincronizada entre Anfitrión e Invitado)</span>
+              <span style="display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#cbd5e1; text-transform:none;">
+                Vol: <input id="bgmVolume" type="range" min="0" max="100" value="45" style="width:90px; accent-color:#38bdf8;" />
+                <button id="btnPreviewBgm" class="btn btn-sm" style="padding:3px 9px; font-size:0.72rem;">Probar</button>
+              </span>
+            </div>
+            <div class="seg-row">
+              <button class="btn bgm-btn btn-active" data-bgm="asgore">ASGORE</button>
+              <button class="btn bgm-btn" data-bgm="infinity">Duelo Infinito</button>
+              <button class="btn bgm-btn" data-bgm="neon">Pulso Neón</button>
+              <button class="btn bgm-btn" data-bgm="custom" id="btnCustomBgm" style="display:none;">Mi Pista</button>
+              <button class="btn bgm-btn" data-bgm="spotify" id="btnSpotifyBgm" style="display:none;">🎵 Spotify</button>
+              <button class="btn bgm-btn" data-bgm="none">Sin Música</button>
+              <button class="btn btn-spotify" id="btnToggleSpotifyPanel" type="button" style="flex:0 0 auto; min-width:auto; padding:6px 12px;">🎵 Conectar Spotify</button>
+              <button class="btn btn-primary" id="btnUploadBgm" type="button" style="flex:0 0 auto; min-width:auto; padding:6px 12px;">+ Subir Audio</button>
+              <input id="bgmFileInput" type="file" accept="audio/*" style="display:none;" />
+            </div>
+
+            <div id="spotifyPanel" class="spotify-panel">
+              <div class="spotify-row">
+                <span id="spotifyStatusBadge" class="status-pill"><span class="status-dot"></span><span id="spotifyStatusText">Sin conectar</span></span>
+                <input id="spotifyClientIdInput" class="server-url-input" type="text" placeholder="Spotify Client ID (opcional si pegás link)" style="width:250px;" />
+                <button id="btnSpotifyLogin" class="btn btn-sm btn-spotify" type="button">Iniciar Sesión Spotify</button>
+                <button id="btnSpotifySaved" class="btn btn-sm" type="button" style="display:none;">Mis Favoritas</button>
+                <button id="btnSpotifyLogout" class="btn btn-sm btn-active-red" type="button" style="display:none;">Desconectar</button>
+              </div>
+              <div class="spotify-row">
+                <input id="spotifyQueryInput" class="server-url-input" type="text" placeholder="Buscá una canción (con cuenta) o pegá un link https://open.spotify.com/track/..." style="flex:1; min-width:220px;" />
+                <button id="btnSpotifySearch" class="btn btn-sm btn-primary" type="button">Buscar / Cargar</button>
+              </div>
+              <div id="spotifyResults" class="spotify-results"></div>
+              <small id="spotifyRedirectHint" class="setup-hint"></small>
+            </div>
           </div>
         </div>
       </section>
@@ -242,7 +254,7 @@
               </div>
 
               <div>
-                <div class="tool-section-title">Grosor del Trazo: <span id="brushSizeVal">8</span>px</div>
+                <div class="tool-section-title">Grosor: <span id="brushSizeVal">8</span>px</div>
                 <div class="brush-row">
                   <input id="brushSize" type="range" min="3" max="22" value="8" />
                 </div>
@@ -254,13 +266,17 @@
               </div>
 
               <div>
-                <div class="tool-section-title">Personajes por Defecto (Cuerpo + Arma + Proyectil)</div>
+                <div class="tool-section-title">Personajes Predefinidos (9 luchadores)</div>
                 <div class="preset-grid">
-                  <button class="btn btn-sm preset-btn" data-preset="knight">Caballero</button>
-                  <button class="btn btn-sm preset-btn" data-preset="titan">Titán Martillo</button>
-                  <button class="btn btn-sm preset-btn" data-preset="ninja">Ninja Veloz</button>
-                  <button class="btn btn-sm preset-btn" data-preset="brawler">Puño Arcade</button>
-                  <button class="btn btn-sm preset-btn douma-btn" data-preset="douma">❄ Douma (Stickman · Demon Slayer)</button>
+                  <button class="btn btn-sm preset-btn douma-btn" data-preset="douma">❄ Douma</button>
+                  <button class="btn btn-sm preset-btn" data-preset="samurai">⚔ Ronin</button>
+                  <button class="btn btn-sm preset-btn" data-preset="cyber">⚡ Ciber</button>
+                  <button class="btn btn-sm preset-btn" data-preset="mage">🔮 Mago</button>
+                  <button class="btn btn-sm preset-btn" data-preset="reaper">💀 Segador</button>
+                  <button class="btn btn-sm preset-btn" data-preset="knight">🛡 Caballero</button>
+                  <button class="btn btn-sm preset-btn" data-preset="titan">🔨 Titán</button>
+                  <button class="btn btn-sm preset-btn" data-preset="ninja">🥷 Ninja</button>
+                  <button class="btn btn-sm preset-btn" data-preset="brawler">🥊 Puño</button>
                 </div>
               </div>
             </div>
@@ -268,7 +284,7 @@
         </div>
 
         <aside class="card preview-card">
-          <div class="tool-section-title">Análisis Real de Hitboxes (3 Capas)</div>
+          <div class="tool-section-title">Análisis Real de Hitboxes</div>
 
           <div class="mini-preview-row">
             <div class="mini-box">
@@ -309,8 +325,8 @@
           </div>
 
           <div class="controls-summary">
-            <div><strong>J1 (y Online):</strong> <kbd>A</kbd><kbd>W</kbd><kbd>D</kbd><kbd>S</kbd> mover · <kbd>Click Izq</kbd> golpe (mantener = cargado) · <kbd>Click Der</kbd> proyectil · <kbd>Tab</kbd> bloquear/Parry · <kbd>Shift</kbd> esquivar · <kbd>Q</kbd> Furia / Ejecución</div>
-            <div style="margin-top:4px;"><strong>J2 (Local):</strong> <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> · <kbd>J</kbd> golpe/carga · <kbd>L</kbd> proyectil · <kbd>K</kbd> bloquear · <kbd>M</kbd> esquivar · <kbd>U</kbd> Furia</div>
+            <div><strong>J1 / Online:</strong> <kbd>A</kbd><kbd>W</kbd><kbd>D</kbd><kbd>S</kbd> · <kbd>Click Izq</kbd> golpe/carga · <kbd>Click Der</kbd> proy · <kbd>Tab</kbd> Parry · <kbd>Shift</kbd> esquiva · <kbd>Q</kbd> Furia</div>
+            <div style="margin-top:4px;"><strong>J2 Local:</strong> <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> · <kbd>J</kbd> golpe · <kbd>L</kbd> proy · <kbd>K</kbd> Parry · <kbd>M</kbd> esquiva · <kbd>U</kbd> Furia</div>
           </div>
         </aside>
       </section>
@@ -334,7 +350,7 @@
             <div class="hp-bar-wrap" id="hudHpWrap1" style="display:none;"><div id="hudHp1" class="hp-bar-fill"></div></div>
             <div class="hud-stocks" id="hudStocks1"></div>
             <div class="shield-bar-wrap"><div id="hudShield1" class="shield-bar-fill"></div></div>
-            <div class="rage-bar-wrap" title="Furia (Q cuando llega al 100%)"><div id="hudRage1" class="rage-bar-fill"></div></div>
+            <div class="rage-bar-wrap" title="Furia (Q al 100%)"><div id="hudRage1" class="rage-bar-fill"></div></div>
             <div id="hudStatus1" class="hud-badges-row"></div>
           </div>
         </div>
@@ -356,7 +372,7 @@
             <div class="hp-bar-wrap" id="hudHpWrap2" style="display:none;"><div id="hudHp2" class="hp-bar-fill"></div></div>
             <div class="hud-stocks" id="hudStocks2"></div>
             <div class="shield-bar-wrap"><div id="hudShield2" class="shield-bar-fill"></div></div>
-            <div class="rage-bar-wrap" title="Furia (U / Q cuando llega al 100%)"><div id="hudRage2" class="rage-bar-fill"></div></div>
+            <div class="rage-bar-wrap" title="Furia (U / Q al 100%)"><div id="hudRage2" class="rage-bar-fill"></div></div>
             <div id="hudStatus2" class="hud-badges-row"></div>
           </div>
         </div>
@@ -372,7 +388,7 @@
       </div>
 
       <div class="battle-controls-strip" id="battleControlsStrip">
-        A/W/D/S mover · Click Izq golpe/carga · Click Der proyectil · Tab bloquear (Parry) · Shift esquivar · Q Furia/Ejecución
+        A/W/D/S mover · Click Izq golpe/carga · Click Der proyectil · Tab Parry · Shift esquivar · Q Furia
       </div>
 
       <div class="touch-controls" id="touchControls">
@@ -411,7 +427,7 @@
     </div>
   </section>
 
-  <!-- Synced Spotify Floating Dock (shared by Host & Guest) -->
+  <!-- Synced Spotify Floating Dock -->
   <div id="spotifyDock" class="spotify-dock" style="display:none;">
     <div class="spotify-dock-head">
       <span id="spotifyDockTitle">🎵 Spotify Sincronizado</span>

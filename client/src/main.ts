@@ -950,7 +950,7 @@ function gameLoop(now: number): void {
       }
     }
 
-    renderer.stepVisuals(dt);
+    renderer.stepVisuals(dt, currentSnapshot);
     updateHUD(currentSnapshot);
   }
 
@@ -960,6 +960,21 @@ function gameLoop(now: number): void {
 // ============================================================
 // UI WIRING
 // ============================================================
+function setSetupTab(tabId: 'match' | 'combat' | 'music'): void {
+  document.querySelectorAll<HTMLButtonElement>('.setup-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.setuptab === tabId);
+  });
+  document.querySelectorAll<HTMLElement>('.setup-pane').forEach((pane) => {
+    pane.classList.toggle('active', pane.id === `pane-${tabId}`);
+  });
+}
+
+document.querySelectorAll<HTMLButtonElement>('.setup-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    audio.ui();
+    setSetupTab(btn.dataset.setuptab as 'match' | 'combat' | 'music');
+  });
+});
 function syncRuleSetUI(): void {
   const isHp = config.ruleSet === 'hp';
   $('ruleClassic').classList.toggle('btn-active', !isHp);
@@ -1339,6 +1354,7 @@ refreshSpotifyAuthUI();
 spotify.handleAuthCallbackIfPresent().then((justLoggedIn) => {
   refreshSpotifyAuthUI();
   if (justLoggedIn) {
+    setSetupTab('music');
     $('spotifyPanel').classList.add('show');
     showToast(`🎵 ¡Spotify conectado como ${spotify.user?.displayName || 'Usuario'}!`);
   }

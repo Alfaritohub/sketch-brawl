@@ -44,6 +44,15 @@ export interface TimedEffect {
   maxLife: number;
 }
 
+export interface GhostTrail {
+  fighterId: 0 | 1;
+  x: number;
+  y: number;
+  facing: 1 | -1;
+  life: number;
+  maxLife: number;
+}
+
 export class ArenaRenderer {
   private ctx: CanvasRenderingContext2D;
   private infinityBgImg: HTMLImageElement;
@@ -54,11 +63,14 @@ export class ArenaRenderer {
   public parryBursts: TimedEffect[] = [];
   public roarWaves: TimedEffect[] = [];
   public ringOuts: TimedEffect[] = [];
+  public impactRings: TimedEffect[] = [];
+  public ghosts: GhostTrail[] = [];
   public shake = 0;
   public goBannerTimer = 0;
   public eventBannerText = '';
   public eventBannerColor = '#facc15';
   public eventBannerTimer = 0;
+  private ghostAccum = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
@@ -79,6 +91,8 @@ export class ArenaRenderer {
     this.parryBursts = [];
     this.roarWaves = [];
     this.ringOuts = [];
+    this.impactRings = [];
+    this.ghosts = [];
     this.shake = 0;
     this.goBannerTimer = 0;
     this.eventBannerTimer = 0;
@@ -104,16 +118,32 @@ export class ArenaRenderer {
         maxLife: 0.55
       });
     }
+    if (count >= 18) {
+      this.impactRings.push({ x, y, color, life: 0.32, maxLife: 0.32 });
+    }
   }
 
   public addFloatingText(x: number, y: number, text: string, color = '#fff', size = 20): void {
     this.floatingTexts.push({ x, y, vy: -68, text, color, size, life: 0.9, maxLife: 0.9 });
   }
 
-  public stepVisuals(dt: number): void {
+  public stepVisuals(dt: number, snap?: BattleSnapshot | null): void {
     if (this.shake > 0) this.shake = Math.max(0, this.shake - 42 * dt);
     if (this.goBannerTimer > 0) this.goBannerTimer = Math.max(0, this.goBannerTimer - dt);
     if (this.eventBannerTimer > 0) this.eventBannerTimer = Math.max(0, this.eventBannerTimer - dt);
+
+    // Spawn smooth afterimage ghosts during dodge or high-speed knockback
+    if (snap) {
+      this.ghostAccum += dt;
+      if (this.ghostAccum >= 0.035) {
+        this.ghostAccum = 0;
+        for (const f of snap.fighters) {
+          if (!f.dead && (f.dodgeTimer > 0 || Math.hypot(f.vx, f.vy) > 640)) {
+            this.ghosts.push({ fighterId: f.id, x: f.x, y: f.y, facing: f.facing, life: 0.2, maxLife: 0.2 });
+          }
+        }
+      }
+    }
 
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const pt = this.particles[i];
@@ -123,11 +153,15 @@ export class ArenaRenderer {
       pt.life -= dt;
       if (pt.life <= 0) this.particles.splice(i, 1);
     }
-    for (const list of [this.ringOuts, this.parryBursts, this.roarWaves]) {
+    for (const list of [this.ringOuts, this.parryBursts, this.roarWaves, this.impactRings]) {
       for (let i = list.length - 1; i >= 0; i--) {
         list[i].life -= dt;
         if (list[i].life <= 0) list.splice(i, 1);
       }
+    }
+    for (let i = this.ghosts.length - 1; i >= 0; i--) {
+      this.ghosts[i].life -= dt;
+      if (this.ghosts[i].life <= 0) this.ghosts.splice(i, 1);
     }
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
       const ft = this.floatingTexts[i];
@@ -135,6 +169,26 @@ export class ArenaRenderer {
       ft.life -= dt;
       if (ft.life <= 0) this.floatingTexts.splice(i, 1);
     }
+  }
+
+  private drawGroundShadow(stage: StageDef, shiftX: number, x: number, footY: number, baseRadius: number): void {
+    let bestY = Infinity;
+    for (const p of stage.platforms) {
+      const px = p.solid ? p.x : p.x + shiftX;
+      if (x >= px + 4 && x <= px + p.w - 4 && p.y >= footY - 12 && p.y < bestY) {
+        bestY = p.y;
+      }
+    }
+    if (!Number.isFinite(bestY)) return;
+    const dist = Math.max(0, bestY - footY);
+    if (dist > 260) return;
+    const factor = 1 - dist / 260;
+    this.ctx.save();
+    this.ctx.fillStyle = `rgba(0, 0, 0, ${(0.38 * factor).toFixed(2)})`;
+    this.ctx.beginPath();
+    this.ctx.ellipse(x, bestY + 2, baseRadius * (0.55 + 0.45 * factor), 5 * factor + 1.5, 0, 0, Math.PI * 2);
+    this.ctx.fill();
+    this.ctx.restore();
   }
 
   private drawStageBackground(stage: StageDef, elapsed: number): void {
@@ -255,6 +309,7 @@ export class ArenaRenderer {
   private drawBoss(b: BossState, elapsed: number): void {
     const gCtx = this.ctx;
     gCtx.save();
+    const breath = 1 + Math.sin(elapsed * 3.5) * 0.025;
     gCtx.translate(b.x, b.y);
     const pulse = 1 + Math.sin(elapsed * 6) * 0.08;
     const aura = gCtx.createRadialGradient(0, 0, 20, 0, 0, 145 * pulse);
@@ -263,7 +318,7 @@ export class ArenaRenderer {
     gCtx.fillStyle = aura; gCtx.beginPath(); gCtx.arc(0, 0, 145 * pulse, 0, Math.PI * 2); gCtx.fill();
 
     if (b.parryStunTimer > 0) gCtx.rotate(Math.sin(elapsed * 28) * 0.12);
-    gCtx.scale(b.facing, 1);
+    gCtx.scale(b.facing * (2 - breath), breath);
 
     gCtx.fillStyle = b.flashTimer > 0 ? '#fff' : '#0f0814';
     gCtx.beginPath(); gCtx.roundRect(-50, -60, 100, 128, 18); gCtx.fill();
@@ -318,7 +373,6 @@ export class ArenaRenderer {
     gCtx.save();
     gCtx.translate(coinX, coinY);
 
-    // Halo behind the coin
     const haloColor = !ce.revealed
       ? 'rgba(250,204,21,0.55)'
       : ce.result === 'green'
@@ -330,7 +384,6 @@ export class ArenaRenderer {
     gCtx.fillStyle = halo;
     gCtx.beginPath(); gCtx.arc(0, 0, ce.revealed ? 78 : 54, 0, Math.PI * 2); gCtx.fill();
 
-    // 3D horizontal spin scaling
     let spinCos = 1;
     let showGreenFace = ce.result === 'green';
     if (!ce.revealed) {
@@ -341,18 +394,15 @@ export class ArenaRenderer {
     const sx = Math.max(0.12, Math.abs(spinCos));
     gCtx.scale(sx, 1);
 
-    // Outer gold rim
     gCtx.fillStyle = '#facc15';
     gCtx.beginPath(); gCtx.arc(0, 0, 34, 0, Math.PI * 2); gCtx.fill();
     gCtx.lineWidth = 4;
     gCtx.strokeStyle = '#fef08a';
     gCtx.stroke();
 
-    // Inner face (Green vs Red)
     gCtx.fillStyle = showGreenFace ? '#16a34a' : '#dc2626';
     gCtx.beginPath(); gCtx.arc(0, 0, 27, 0, Math.PI * 2); gCtx.fill();
 
-    // Emblem
     gCtx.fillStyle = '#ffffff';
     gCtx.font = '900 24px Inter, sans-serif';
     gCtx.textAlign = 'center';
@@ -380,7 +430,6 @@ export class ArenaRenderer {
     const sx = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 2 : 0;
     const sy = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 2 : 0;
 
-    // Cinematic camera zoom for La Moneda del Destino
     let camZoom = 1;
     let camFocusX = ARENA_W / 2;
     let camFocusY = ARENA_H / 2;
@@ -391,7 +440,6 @@ export class ArenaRenderer {
       if (target && other) {
         const ease = Math.min(1, ce.elapsed / 0.45);
         camZoom = 1 + 0.52 * ease;
-        // Frame BOTH fighters while keeping protagonist centered (70% downed fighter, 30% rival)
         camFocusX = Math.max(280, Math.min(ARENA_W - 280, target.x * 0.72 + other.x * 0.28));
         camFocusY = Math.max(210, Math.min(ARENA_H - 180, (target.y - 40) * 0.75 + other.y * 0.25));
       }
@@ -440,21 +488,58 @@ export class ArenaRenderer {
       gCtx.beginPath(); gCtx.arc(rw.x, rw.y, 40 + prog * 340, 0, Math.PI * 2); gCtx.stroke(); gCtx.restore();
     }
 
-    if (snap.boss && snap.boss.hp > 0) this.drawBoss(snap.boss, snap.elapsed);
+    if (snap.boss && snap.boss.hp > 0) {
+      this.drawGroundShadow(stage, snap.platformShiftX, snap.boss.x, snap.boss.y + snap.boss.feetOffsetY, 56);
+      this.drawBoss(snap.boss, snap.elapsed);
+    }
 
-    // Darken background slightly during Coin of Destiny so fighters & coin pop dramatically
     if (snap.coinEvent?.active) {
       gCtx.fillStyle = 'rgba(5, 8, 20, 0.52)';
       gCtx.fillRect(-400, -400, ARENA_W + 800, ARENA_H + 800);
+    }
+
+    // Dodge & knockback afterimage ghosts
+    for (const gh of this.ghosts) {
+      const alpha = (gh.life / gh.maxLife) * 0.34;
+      const bp = blueprints[gh.fighterId];
+      gCtx.save();
+      gCtx.translate(gh.x, gh.y);
+      gCtx.scale(gh.facing, 1);
+      gCtx.globalAlpha = alpha;
+      gCtx.drawImage(bp.bodyCanvas, -WORLD_SPRITE_SIZE / 2, -WORLD_SPRITE_SIZE / 2, WORLD_SPRITE_SIZE, WORLD_SPRITE_SIZE);
+      gCtx.restore();
     }
 
     for (const f of snap.fighters) {
       if (f.dead) continue;
       const bp = blueprints[f.id];
       const c = bp.compiled;
-      const bobY = f.grounded && Math.abs(f.vx) > 25 ? Math.sin(f.walkCycle) * 3 : 0;
 
-      // Rage 100% aura
+      // Ground shadow
+      this.drawGroundShadow(stage, snap.platformShiftX, f.x, f.y + c.feetOffsetY, Math.max(20, c.halfWidth * 1.1));
+
+      // Dynamic squash & stretch, run lean, and idle breathing
+      const isRunning = f.grounded && Math.abs(f.vx) > 30;
+      const bobY = isRunning ? Math.sin(f.walkCycle) * 3.5 : Math.sin(snap.elapsed * 4 + f.id) * 1.4;
+      let scaleX = 1;
+      let scaleY = 1;
+      let tilt = 0;
+      if (!f.grounded) {
+        const stretch = Math.min(0.14, Math.abs(f.vy) / 4200);
+        scaleY = 1 + stretch;
+        scaleX = 1 - stretch * 0.7;
+        tilt = Math.max(-0.18, Math.min(0.18, (f.vx / 900) * 0.14));
+      } else if (isRunning) {
+        tilt = Math.max(-0.13, Math.min(0.13, (f.vx / 480) * 0.11));
+        scaleY = 1 - Math.abs(Math.sin(f.walkCycle)) * 0.04;
+        scaleX = 1 + Math.abs(Math.sin(f.walkCycle)) * 0.04;
+      } else {
+        const breath = Math.sin(snap.elapsed * 3.8 + f.id * 2) * 0.022;
+        scaleY = 1 + breath;
+        scaleX = 1 - breath * 0.6;
+      }
+      if (f.hitstun > 0) tilt = -f.facing * 0.22;
+
       if (f.rage >= 100) {
         gCtx.save();
         const rg = gCtx.createRadialGradient(f.x, f.y, 12, f.x, f.y, 58);
@@ -466,7 +551,6 @@ export class ArenaRenderer {
         gCtx.restore();
       }
 
-      // Positive buff aura
       if (f.buffTimer > 0 && f.buffType !== 'none') {
         const bInfo = BUFF_INFO[f.buffType];
         gCtx.save();
@@ -480,9 +564,10 @@ export class ArenaRenderer {
       gCtx.save();
       gCtx.translate(f.x, f.y + bobY);
       if (f.parryStunTimer > 0 || f.shieldBrokenTimer > 0) gCtx.rotate(Math.sin(snap.elapsed * 26) * 0.16);
-      if (f.dodgeTimer > 0) gCtx.globalAlpha = 0.5;
+      else gCtx.rotate(tilt);
+      if (f.dodgeTimer > 0) gCtx.globalAlpha = 0.52;
       else if (f.invuln > 0 && Math.floor(f.invuln * 16) % 2 === 0) gCtx.globalAlpha = 0.45;
-      gCtx.scale(f.facing, 1);
+      gCtx.scale(f.facing * scaleX, scaleY);
 
       gCtx.drawImage(bp.bodyCanvas, -WORLD_SPRITE_SIZE / 2, -WORLD_SPRITE_SIZE / 2, WORLD_SPRITE_SIZE, WORLD_SPRITE_SIZE);
       if (f.flashTimer > 0) {
@@ -500,10 +585,29 @@ export class ArenaRenderer {
       }
       gCtx.restore();
 
-      // Weapon (hidden if disarmed)
+      // Weapon + Slash Arc Trail
       if (f.disarmTimer <= 0) {
         if (f.attackTimer > 0) {
           const { angle, lunge } = getWeaponTransform(f, c);
+          const progress = 1 - f.attackTimer / Math.max(0.01, f.attackTotal);
+
+          // Luminous slash arc during active swing
+          if (progress > 0.18 && progress < 0.85) {
+            const arcAlpha = Math.sin(((progress - 0.18) / 0.67) * Math.PI) * 0.62;
+            const arcRadius = Math.max(40, c.maxReachPx * 0.95);
+            gCtx.save();
+            gCtx.translate(f.x + f.facing * (lunge * 0.5), f.y);
+            gCtx.scale(f.facing, 1);
+            gCtx.strokeStyle = f.attackChargeRatio > 0.4 ? `rgba(250,204,21,${arcAlpha})` : `${f.accent}`;
+            gCtx.globalAlpha = arcAlpha;
+            gCtx.lineWidth = f.attackChargeRatio > 0.4 ? 14 : 9;
+            gCtx.lineCap = 'round';
+            gCtx.beginPath();
+            gCtx.arc(0, 0, arcRadius, angle - 0.9, angle + 0.15);
+            gCtx.stroke();
+            gCtx.restore();
+          }
+
           gCtx.save();
           gCtx.translate(f.x + f.facing * lunge, f.y);
           gCtx.scale(f.facing, 1);
@@ -520,8 +624,9 @@ export class ArenaRenderer {
         } else {
           gCtx.save();
           gCtx.translate(f.x, f.y + bobY);
-          gCtx.scale(f.facing, 1);
-          gCtx.globalAlpha = f.dodgeTimer > 0 ? 0.45 : 0.9;
+          gCtx.rotate(tilt * 0.7);
+          gCtx.scale(f.facing * scaleX, scaleY);
+          gCtx.globalAlpha = f.dodgeTimer > 0 ? 0.45 : 0.92;
           gCtx.drawImage(bp.weaponCanvas, -WORLD_SPRITE_SIZE / 2, -WORLD_SPRITE_SIZE / 2, WORLD_SPRITE_SIZE, WORLD_SPRITE_SIZE);
           gCtx.restore();
         }
@@ -534,7 +639,6 @@ export class ArenaRenderer {
         gCtx.restore();
       }
 
-      // Charge attack bar
       if (f.chargingAttack && f.chargeTime > 0.08) {
         const ratio = Math.min(1, f.chargeTime / 1.1);
         gCtx.save();
@@ -545,7 +649,6 @@ export class ArenaRenderer {
         gCtx.restore();
       }
 
-      // Negative status visual
       if (f.statusTimer > 0 && f.statusType !== 'none') {
         const info = EFFECT_INFO[f.statusType];
         gCtx.save();
@@ -575,10 +678,21 @@ export class ArenaRenderer {
       }
     }
 
-    // Coin of Destiny floating over target fighter
     this.drawCoinOfDestiny(snap);
 
     for (const pr of snap.projectiles) {
+      // Glowing motion trail behind projectile
+      gCtx.save();
+      gCtx.strokeStyle = pr.color || '#38bdf8';
+      gCtx.globalAlpha = 0.38;
+      gCtx.lineWidth = pr.isBoss ? 12 : 7;
+      gCtx.lineCap = 'round';
+      gCtx.beginPath();
+      gCtx.moveTo(pr.x, pr.y);
+      gCtx.lineTo(pr.x - pr.vx * 0.045, pr.y - pr.vy * 0.045);
+      gCtx.stroke();
+      gCtx.restore();
+
       gCtx.save();
       gCtx.translate(pr.x, pr.y);
       if (pr.isLightning) {
@@ -592,6 +706,19 @@ export class ArenaRenderer {
         gCtx.scale(pr.facing, 1);
         gCtx.drawImage(blueprints[pr.ownerId].projCanvas, -pr.size / 2, -pr.size / 2, pr.size, pr.size);
       }
+      gCtx.restore();
+    }
+
+    // Impact shockwave rings
+    for (const ring of this.impactRings) {
+      const prog = 1 - ring.life / ring.maxLife;
+      gCtx.save();
+      gCtx.globalAlpha = (1 - prog) * 0.75;
+      gCtx.strokeStyle = ring.color || '#facc15';
+      gCtx.lineWidth = 6 * (1 - prog);
+      gCtx.beginPath();
+      gCtx.arc(ring.x, ring.y, 12 + prog * 78, 0, Math.PI * 2);
+      gCtx.stroke();
       gCtx.restore();
     }
 
@@ -626,13 +753,11 @@ export class ArenaRenderer {
       gCtx.fillStyle = ft.color; gCtx.fillText(ft.text, ft.x, ft.y); gCtx.restore();
     }
 
-    // Undo zoom for screen-space banners
     gCtx.restore();
     gCtx.save();
     gCtx.translate(ox, oy);
     gCtx.scale(baseScale, baseScale);
 
-    // Coin of Destiny cinematic banner
     if (snap.coinEvent?.active) {
       const ce = snap.coinEvent;
       const f = snap.fighters[ce.fighterId];

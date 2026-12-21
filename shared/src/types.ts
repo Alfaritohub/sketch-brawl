@@ -3,7 +3,7 @@ export type BattleRuleSet = 'classic' | 'hp';
 export type AiDifficulty = 'easy' | 'normal' | 'hard';
 export type StageId = 'infinity' | 'coliseum' | 'temple' | 'neon' | 'volcano';
 export type BgmTrackId = 'asgore' | 'infinity' | 'neon' | 'custom' | 'spotify' | 'none';
-export type PresetId = 'knight' | 'titan' | 'ninja' | 'brawler' | 'douma';
+export type PresetId = 'knight' | 'titan' | 'ninja' | 'brawler' | 'douma' | 'samurai' | 'mage' | 'cyber' | 'reaper';
 
 export type NegativeStatusType =
   | 'burn'

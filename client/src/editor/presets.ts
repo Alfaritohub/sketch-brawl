@@ -106,6 +106,125 @@ export function drawPresetOnBlueprint(bp: LocalFighterBlueprint, presetName: Pre
     pCtx.closePath(); pCtx.fill();
     pCtx.fillStyle = '#f0f9ff';
     pCtx.beginPath(); pCtx.arc(80, 80, 11, 0, Math.PI * 2); pCtx.fill();
+  } else if (presetName === 'samurai') {
+    // Ronin Carmesí — Kasa straw hat, crimson haori, katana, wind crescent
+    bCtx.fillStyle = '#1e293b';
+    bCtx.fillRect(58, 96, 16, 46);
+    bCtx.fillRect(86, 96, 16, 46);
+    bCtx.fillStyle = '#b91c1c';
+    bCtx.beginPath(); bCtx.roundRect(50, 52, 58, 50, 10); bCtx.fill();
+    bCtx.fillStyle = '#0f172a';
+    bCtx.fillRect(52, 88, 54, 8);
+    bCtx.fillStyle = '#f8fafc';
+    bCtx.fillRect(72, 52, 14, 36);
+    bCtx.fillStyle = '#fed7aa';
+    bCtx.beginPath(); bCtx.arc(80, 38, 15, 0, Math.PI * 2); bCtx.fill();
+    // Kasa conical hat
+    bCtx.fillStyle = '#d97706';
+    bCtx.beginPath(); bCtx.moveTo(38, 30); bCtx.lineTo(80, 8); bCtx.lineTo(122, 30); bCtx.closePath(); bCtx.fill();
+    bCtx.strokeStyle = '#fef08a'; bCtx.lineWidth = 3; bCtx.stroke();
+
+    // Long curved katana
+    wCtx.strokeStyle = '#f8fafc'; wCtx.lineWidth = 7;
+    wCtx.beginPath(); wCtx.moveTo(96, 80); wCtx.quadraticCurveTo(130, 68, 154, 48); wCtx.stroke();
+    wCtx.strokeStyle = '#ef4444'; wCtx.lineWidth = 5;
+    wCtx.beginPath(); wCtx.moveTo(92, 68); wCtx.lineTo(100, 92); wCtx.stroke();
+
+    // Crimson wind crescent projectile
+    pCtx.fillStyle = '#ef4444';
+    pCtx.beginPath();
+    pCtx.arc(76, 80, 30, -1.1, 1.1);
+    pCtx.quadraticCurveTo(84, 80, 76 + Math.cos(1.1) * 30, 80 - Math.sin(1.1) * 30);
+    pCtx.closePath(); pCtx.fill();
+    pCtx.strokeStyle = '#fef08a'; pCtx.lineWidth = 3; pCtx.stroke();
+  } else if (presetName === 'mage') {
+    // Mago Arcano — Pointed hat, indigo cloak, crystal staff, arcane star
+    bCtx.fillStyle = '#312e81';
+    bCtx.beginPath();
+    bCtx.moveTo(56, 54); bCtx.lineTo(104, 54); bCtx.lineTo(112, 140); bCtx.lineTo(48, 140);
+    bCtx.closePath(); bCtx.fill();
+    bCtx.strokeStyle = '#a855f7'; bCtx.lineWidth = 4;
+    bCtx.beginPath(); bCtx.moveTo(80, 56); bCtx.lineTo(80, 138); bCtx.stroke();
+    bCtx.fillStyle = '#0f172a';
+    bCtx.beginPath(); bCtx.arc(80, 40, 16, 0, Math.PI * 2); bCtx.fill();
+    bCtx.fillStyle = '#38bdf8';
+    bCtx.fillRect(78, 36, 6, 5); bCtx.fillRect(88, 36, 5, 5);
+    // Pointed wizard hat
+    bCtx.fillStyle = '#4c1d95';
+    bCtx.beginPath(); bCtx.moveTo(46, 30); bCtx.lineTo(114, 30); bCtx.lineTo(74, 4); bCtx.closePath(); bCtx.fill();
+    bCtx.strokeStyle = '#facc15'; bCtx.lineWidth = 3; bCtx.stroke();
+
+    // Arcane crystal staff
+    wCtx.strokeStyle = '#92400e'; wCtx.lineWidth = 7;
+    wCtx.beginPath(); wCtx.moveTo(98, 92); wCtx.lineTo(142, 48); wCtx.stroke();
+    wCtx.fillStyle = '#c084fc';
+    wCtx.beginPath(); wCtx.arc(146, 44, 13, 0, Math.PI * 2); wCtx.fill();
+    wCtx.fillStyle = '#f0f9ff';
+    wCtx.beginPath(); wCtx.arc(146, 44, 5, 0, Math.PI * 2); wCtx.fill();
+
+    // Arcane orb projectile
+    pCtx.fillStyle = '#a855f7';
+    pCtx.beginPath(); pCtx.arc(80, 80, 22, 0, Math.PI * 2); pCtx.fill();
+    pCtx.strokeStyle = '#38bdf8'; pCtx.lineWidth = 4; pCtx.stroke();
+    pCtx.fillStyle = '#fef08a';
+    pCtx.beginPath(); pCtx.arc(80, 80, 9, 0, Math.PI * 2); pCtx.fill();
+  } else if (presetName === 'cyber') {
+    // Ciber-Espadachín — Neon visor exo-suit, plasma blade, laser pulse
+    bCtx.fillStyle = '#0f172a';
+    bCtx.fillRect(58, 96, 15, 46); bCtx.fillRect(87, 96, 15, 46);
+    bCtx.fillStyle = '#1e293b';
+    bCtx.beginPath(); bCtx.roundRect(52, 52, 56, 48, 10); bCtx.fill();
+    bCtx.strokeStyle = '#22d3ee'; bCtx.lineWidth = 4;
+    bCtx.strokeRect(58, 60, 44, 28);
+    bCtx.fillStyle = '#0f172a';
+    bCtx.beginPath(); bCtx.arc(80, 36, 19, 0, Math.PI * 2); bCtx.fill();
+    // Glowing neon visor
+    bCtx.fillStyle = '#22d3ee';
+    bCtx.fillRect(74, 30, 24, 9);
+    bCtx.fillStyle = '#ec4899';
+    bCtx.fillRect(58, 22, 12, 6);
+
+    // Plasma energy blade
+    wCtx.strokeStyle = '#22d3ee'; wCtx.lineWidth = 10;
+    wCtx.beginPath(); wCtx.moveTo(100, 78); wCtx.lineTo(154, 54); wCtx.stroke();
+    wCtx.strokeStyle = '#ffffff'; wCtx.lineWidth = 4;
+    wCtx.beginPath(); wCtx.moveTo(102, 77); wCtx.lineTo(152, 55); wCtx.stroke();
+    wCtx.fillStyle = '#ec4899'; wCtx.fillRect(94, 70, 12, 16);
+
+    // Dual neon laser pulse
+    pCtx.fillStyle = '#22d3ee';
+    pCtx.beginPath(); pCtx.roundRect(48, 72, 64, 16, 8); pCtx.fill();
+    pCtx.fillStyle = '#ffffff';
+    pCtx.beginPath(); pCtx.roundRect(56, 77, 48, 6, 3); pCtx.fill();
+  } else if (presetName === 'reaper') {
+    // Segador Espectral — Dark tattered hood, glowing eyes, giant scythe, soul skull
+    bCtx.fillStyle = '#111827';
+    bCtx.beginPath();
+    bCtx.moveTo(54, 48); bCtx.lineTo(106, 48); bCtx.lineTo(114, 138);
+    bCtx.lineTo(94, 126); bCtx.lineTo(80, 142); bCtx.lineTo(66, 126); bCtx.lineTo(46, 138);
+    bCtx.closePath(); bCtx.fill();
+    bCtx.fillStyle = '#1f2937';
+    bCtx.beginPath(); bCtx.arc(80, 36, 20, 0, Math.PI * 2); bCtx.fill();
+    bCtx.fillStyle = '#030712';
+    bCtx.beginPath(); bCtx.arc(83, 38, 12, 0, Math.PI * 2); bCtx.fill();
+    bCtx.fillStyle = '#4ade80';
+    bCtx.fillRect(80, 35, 5, 5); bCtx.fillRect(88, 35, 5, 5);
+
+    // Giant spectral scythe
+    wCtx.strokeStyle = '#64748b'; wCtx.lineWidth = 7;
+    wCtx.beginPath(); wCtx.moveTo(96, 110); wCtx.lineTo(140, 36); wCtx.stroke();
+    wCtx.fillStyle = '#4ade80';
+    wCtx.beginPath();
+    wCtx.moveTo(138, 34); wCtx.quadraticCurveTo(160, 56, 132, 86); wCtx.quadraticCurveTo(144, 58, 128, 44);
+    wCtx.closePath(); wCtx.fill();
+
+    // Spectral soul flame projectile
+    pCtx.fillStyle = '#22c55e';
+    pCtx.beginPath(); pCtx.arc(80, 80, 22, 0, Math.PI * 2); pCtx.fill();
+    pCtx.fillStyle = '#052e16';
+    pCtx.fillRect(72, 74, 6, 7); pCtx.fillRect(84, 74, 6, 7);
+    pCtx.fillStyle = '#bbf7d0';
+    pCtx.beginPath(); pCtx.arc(80, 62, 6, 0, Math.PI * 2); pCtx.fill();
   } else if (presetName === 'knight') {
     bCtx.fillStyle = dark; bCtx.fillRect(58, 96, 16, 46); bCtx.fillRect(86, 96, 16, 46);
     bCtx.fillStyle = primary; bCtx.beginPath(); bCtx.roundRect(52, 54, 56, 52, 12); bCtx.fill();
